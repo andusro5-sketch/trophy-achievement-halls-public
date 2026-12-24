@@ -1,0 +1,30 @@
+# Private: names and API keys. Never commit or share.
+my-settings.txt
+data/ra.json
+data/steam.json
+data/xbox.json
+.env
+
+# Downloaded and generated data (rebuilds itself)
+cache/
+data/cache/
+data/users/
+
+# Only on the creator's own PC
+upload-creator.js
+tools/
+data/creator-*.json
+data/creator-live.json.gz
+
+# The creator's museum goes inside the exe, never into this public copy
+creator/
+
+# Your own corrections to the themed galleries
+data/themes.json
+
+# Misc
+node_modules/
+*.log
+
+# Downloadable copies
+*.zip

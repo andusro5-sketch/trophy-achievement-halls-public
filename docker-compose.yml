@@ -1,0 +1,13 @@
+services:
+  trophy-achievement-halls:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./data:/app/data      # saved museums / player files
+      - ./cache:/app/cache    # downloaded art and importer caches
+    environment:
+      - PORT=3000
+      # Optional, only if you want these features on:
+      # - RAWG_KEY=...        # not wired in yet
