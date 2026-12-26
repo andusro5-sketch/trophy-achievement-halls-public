@@ -338,7 +338,11 @@ function modelFile(res, rel) {
 }
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
-const json = (res, v, code = 200) => res.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify(v));
+// With its length: the 3D program refuses pieces over 16 MB, and without one a huge library is sent as a single piece.
+const json = (res, v, code = 200) => {
+  const body = Buffer.from(String(JSON.stringify(v)));
+  return res.writeHead(code, { 'content-type': 'application/json', 'content-length': body.length, 'cache-control': 'no-store' }).end(body);
+};
 const raJobs = new Map(), steamJobs = new Map(), xboxJobs = new Map();
 http.createServer(async (req, res) => {
   try {
