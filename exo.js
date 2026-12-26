@@ -126,8 +126,27 @@ const LIVE = require('./creator-live.js'); // a newer copy from the internet com
 const isCreator = key => Object.values(CREATOR_KEY).includes(key);
 function loadCreator(key) { const kind = Object.keys(CREATOR_KEY).find(s => CREATOR_KEY[s] === key), live = LIVE.museum(kind); if (live) return live; try { return JSON.parse(require('zlib').gunzipSync(fs.readFileSync(path.join(CREATOR, kind + '.json.gz')))); } catch { return null; } }
 function creator() { return Object.values(CREATOR_KEY).map(key => { const l = loadCreator(key); return l ? { key, player: l.player, games: l.games.length, built: 0 } : null; }).filter(Boolean); }
-function load(key, DATA) { if (isCreator(key)) return loadCreator(key); try { return JSON.parse(fs.readFileSync(path.join(DATA, 'users', keyOf(key) + '.json'), 'utf8')); } catch { return null; } }
+// One game can be in a library twice: once from an older list and once from a later import. The same
+// name and console with the same trophies earned at the same moments is one game, and counts once.
+// (A game really earned twice, in two regions say, has other moments and stays.)
+function once(l) {
+  if (!l || !Array.isArray(l.games)) return l;
+  const name = g => String(g.title).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '') + '|' + g.platform;
+  const seen = new Map(), listed = new Map();
+  for (const p of l.platinums || []) listed.set(name(p), (listed.get(name(p)) || 0) + 1);
+  l.games = l.games.filter(g => {
+    const got = (g.trophies || []).filter(t => t.earned), when = got.map(t => Number(t.earned)).filter(n => n > 1e8).sort((a, b) => a - b);
+    // The creator's museum keeps its dates to itself. There the list of platinums says how often a game was finished.
+    const most = when.length > 1 ? 1 : got.some(t => t.t === 'Platinum') && listed.get(name(g)) || Infinity;
+    const k = [name(g), g.trophies.length, when.length > 1 ? when.join() : got.length].join('|'), n = seen.get(k) || 0;
+    seen.set(k, n + 1);
+    return n < most;
+  });
+  return l;
+}
+function load(key, DATA) { return once(read(key, DATA)); }
+function read(key, DATA) { if (isCreator(key)) return loadCreator(key); try { return JSON.parse(fs.readFileSync(path.join(DATA, 'users', keyOf(key) + '.json'), 'utf8')); } catch { return null; } }
 function list(DATA) {
   try { return fs.readdirSync(path.join(DATA, 'users')).filter(f => f.endsWith('.json')).map(f => { const l = load(f.slice(0, -5), DATA); return l ? { key: f.slice(0, -5), player: l.player, games: l.games.length, built: l.built || 0 } : null; }).filter(Boolean); } catch { return []; }
 }
-module.exports = { start, status, load, list, creator, isCreator, keyOf, parseTrophies };
+module.exports = { start, status, load, once, list, creator, isCreator, keyOf, parseTrophies };
