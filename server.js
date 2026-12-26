@@ -119,7 +119,7 @@ async function library() {
       lib.warning = 'PSN API failed: ' + e.message;
     }
   } else lib = readJSON(path.join(DATA, 'snapshot.json'), { player: '', games: [] });
-  lib = JSON.parse(JSON.stringify(lib));
+  lib = exo.once(JSON.parse(JSON.stringify(lib)));
   const mainGames = [];
   for (const g of lib.games) { const b = layout[g.title]; if (b) g.br = b; else delete g.br; }
   // branch halls hang off the first junction room, which needs at least 2 main halls
