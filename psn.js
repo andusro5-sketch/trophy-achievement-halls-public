@@ -73,7 +73,7 @@ async function build(name, npsso, DATA, CACHE, job, keyOf) {
         const E = new Map(mine.map(x => [String(x.trophyId), x]));
         const rows = meta.map(m => {
           const e = E.get(String(m.trophyId)) || {};
-          return { n: m.trophyName || '', t: TIER[m.trophyType] || 'Bronze', set: m.trophyGroupId === 'default' ? 'Base game' : 'DLC', goal: m.trophyDetail || '', earned: e.earned ? Math.floor(Date.parse(e.earnedDateTime) / 1000) : 0, rate: parseFloat(e.trophyEarnedRate) || 0, art: m.trophyIconUrl || '', secret: !!m.trophyHidden };
+          return { n: m.trophyName || '', t: TIER[m.trophyType] || 'Bronze', set: m.trophyGroupId === 'default' ? 'Base game' : 'DLC', goal: m.trophyDetail || '', earned: e.earned ? Math.floor(Date.parse(e.earnedDateTime) / 1000) || 1 : 0, rate: parseFloat(e.trophyEarnedRate) || 0, art: m.trophyIconUrl || '', secret: !!m.trophyHidden };
         });
         const pf = String(t.trophyTitlePlatform || '');
         const plat = pf.includes('PS5') ? 'PS5' : pf.includes('PS4') ? 'PS4' : pf.includes('PS3') ? 'PS3' : pf.includes('VITA') ? 'PS Vita' : pf.split(',')[0] || 'PS4';

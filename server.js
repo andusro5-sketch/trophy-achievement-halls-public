@@ -171,7 +171,7 @@ async function psnLibrary() {
     const earnedBy = new Map((mine.trophies || []).map(x => [x.trophyId + '/' + x.trophyGroupId, x]));
     const rows = (meta.trophies || []).map(m => {
       const e = earnedBy.get(m.trophyId + '/' + m.trophyGroupId) || earnedBy.get(m.trophyId + '/default') || {};
-      return { n: m.trophyName || '', t: TIER[m.trophyType] || 'Bronze', set: m.trophyGroupId === 'default' ? 'Base game' : (gname[m.trophyGroupId] || m.trophyGroupId), goal: m.trophyDetail || '', earned: e.earned ? Math.floor(Date.parse(e.earnedDateTime) / 1000) : 0, art: m.trophyIconUrl || '', secret: !!m.trophyHidden, _g: m.trophyGroupId === 'default' ? 0 : 1 };
+      return { n: m.trophyName || '', t: TIER[m.trophyType] || 'Bronze', set: m.trophyGroupId === 'default' ? 'Base game' : (gname[m.trophyGroupId] || m.trophyGroupId), goal: m.trophyDetail || '', earned: e.earned ? Math.floor(Date.parse(e.earnedDateTime) / 1000) || 1 : 0, art: m.trophyIconUrl || '', secret: !!m.trophyHidden, _g: m.trophyGroupId === 'default' ? 0 : 1 };
     });
     rows.sort((a, b) => a._g - b._g || (b.earned || 0) - (a.earned || 0));
     rows.forEach(r => delete r._g);
