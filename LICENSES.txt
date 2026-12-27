@@ -353,3 +353,8 @@ The voice of the guide
 ----------------------
 The recordings of the guided tour were made with Kokoro-82M by hexgrad (https://huggingface.co/hexgrad/Kokoro-82M),
 Apache License 2.0. The voice is synthetic: a blend of voices that come with it, not a real person.
+
+The footsteps
+-------------
+Stone and grass: Fantozzi's Footsteps, by Fantozzi. Snow: 42 Snow and Gravel Footsteps, by Corsica_S.
+Both from https://opengameart.org, public domain (CC0 1.0).
