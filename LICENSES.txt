@@ -14,6 +14,10 @@ Both are under the MIT licence, printed below.
 The surfaces of the themed galleries are made from materials by ambientCG - https://ambientcg.com
   Free for any use: Creative Commons CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
 
+The four paintings in the gift shop are made from public domain photographs on Wikimedia Commons of
+  Leonardo da Vinci, Mona Lisa; Johannes Vermeer, Girl with a Pearl Earring; Edvard Munch, The Scream;
+  and Vincent van Gogh, The Starry Night.
+
 The MIT licence:
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
