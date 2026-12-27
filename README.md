@@ -9,7 +9,7 @@ Walk around a 3D museum of your own PlayStation trophies and Steam, Xbox and Ret
 3. **Fill in one account.** The welcome screen shows where to find each code or key.
 4. **Walk in.** Your museum opens as soon as your games have arrived. A big PlayStation library can take a while.
 
-Needs Windows 10 or 11 and a reasonably modern graphics card. Press **H** inside for the keys, and **P** to add or change accounts.
+Needs Windows 10 or 11 and a reasonably modern graphics card. Press **H** inside for the keys, and **P** to add or change accounts. **C** is a camera: fly about, zoom and save a picture to your Pictures folder.
 
 **Updates:** when a newer version is out, the museum says so on the plaza. Press **U** and it updates itself and starts again. Your accounts and games are kept.
 
