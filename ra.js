@@ -8,6 +8,7 @@ const BASEDEF = 'https://retroachievements.org/API/';
 const MEDIA = process.env.RA_MEDIA || 'https://media.retroachievements.org';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const ts = s => { if (!s) return 0; const t = Date.parse(String(s).replace(' ', 'T') + 'Z'); return t ? Math.floor(t / 1000) : 0; };
+const { share } = require('./fill.js');
 const tier = p => p >= 25 ? 'Gold' : p >= 10 ? 'Silver' : 'Bronze';
 const keyOf = n => 'retro-' + String(n).trim().toLowerCase();
 async function build(USER, KEY, DATA, job) {
@@ -40,7 +41,7 @@ async function build(USER, KEY, DATA, job) {
     let d = null; try { const c = JSON.parse(fs.readFileSync(cf, 'utf8')); if (c.stamp === stamp) d = c.d; } catch {}
     const fresh = !d; if (fresh) { d = await ra('API_GetGameInfoAndUserProgress', { g: g.GameID, u: USER, a: 1 }); try { fs.writeFileSync(cf, JSON.stringify({ stamp, d })); } catch {} }
     const ach = Object.values(d.Achievements || {}).sort((a, b) => (a.DisplayOrder || 0) - (b.DisplayOrder || 0));
-    const rows = ach.map(a => ({ n: a.Title, t: tier(a.Points || 0), set: 'Base game', goal: a.Description || '', earned: ts(a.DateEarnedHardcore || a.DateEarned), art: a.BadgeName ? MEDIA + '/Badge/' + a.BadgeName + '.png' : undefined }));
+    const rows = ach.map(a => ({ n: a.Title, t: tier(a.Points || 0), set: 'Base game', goal: a.Description || '', earned: ts(a.DateEarnedHardcore || a.DateEarned), rate: share(a, d.NumDistinctPlayers), art: a.BadgeName ? MEDIA + '/Badge/' + a.BadgeName + '.png' : undefined }));
     if (rows.length && rows.every(r => r.earned)) rows.unshift({ n: 'Mastered', t: 'Platinum', set: 'Base game', goal: 'Earn every achievement.', earned: Math.max(...rows.map(r => r.earned)) });
     games.push({ id: crypto.createHash('sha1').update('ra' + g.GameID).digest('hex').slice(0, 8), title: d.Title || g.Title, platform: d.ConsoleName || g.ConsoleName || 'Retro', facts: { plat: d.ConsoleName || g.ConsoleName }, trophies: rows, art: [{ m: 1 }], cover: d.ImageBoxArt ? MEDIA + d.ImageBoxArt : undefined });
     n++; if (fresh) await sleep(400);

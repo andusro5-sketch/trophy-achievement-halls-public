@@ -125,7 +125,11 @@ const CREATOR = path.join(__dirname, 'creator'), CREATOR_KEY = { ps: '~creator',
 const LIVE = require('./creator-live.js'); // a newer copy from the internet comes first
 const isCreator = key => Object.values(CREATOR_KEY).includes(key);
 function loadCreator(key) { const kind = Object.keys(CREATOR_KEY).find(s => CREATOR_KEY[s] === key), live = LIVE.museum(kind); if (live) return live; try { return JSON.parse(require('zlib').gunzipSync(fs.readFileSync(path.join(CREATOR, kind + '.json.gz')))); } catch { return null; } }
-function creator() { return Object.values(CREATOR_KEY).map(key => { const l = loadCreator(key); return l ? { key, player: l.player, games: l.games.length, built: 0 } : null; }).filter(Boolean); }
+// How many trophies have been earned: the hall with the most becomes the main one.
+const won = l => l.games.reduce((n, g) => n + (g.trophies || []).filter(t => t.earned).length, 0);
+function creator() { return Object.values(CREATOR_KEY).map(key => { const l = loadCreator(key); return l ? { key, player: l.player, games: l.games.length, earned: won(l), built: 0 } : null; }).filter(Boolean); }
+const FILL = require('./fill.js');
+let rarity = null; try { rarity = require('./rarity.js'); } catch {} // only where Sony's list is kept too
 // One game can be in a library twice: once from an older list and once from a later import. The same
 // name and console with the same trophies earned at the same moments is one game, and counts once.
 // (A game really earned twice, in two regions say, has other moments and stays.)
@@ -145,8 +149,8 @@ function once(l) {
   return l;
 }
 function load(key, DATA) { return once(read(key, DATA)); }
-function read(key, DATA) { if (isCreator(key)) return loadCreator(key); try { return JSON.parse(fs.readFileSync(path.join(DATA, 'users', keyOf(key) + '.json'), 'utf8')); } catch { return null; } }
+function read(key, DATA) { if (isCreator(key)) return loadCreator(key); try { const l = JSON.parse(fs.readFileSync(path.join(DATA, 'users', keyOf(key) + '.json'), 'utf8')); return rarity && !/^(steam|xbox|retro)-/.test(keyOf(key)) ? rarity.add(l, keyOf(key)) : FILL.add(l, keyOf(key), DATA); } catch { return null; } }
 function list(DATA) {
-  try { return fs.readdirSync(path.join(DATA, 'users')).filter(f => f.endsWith('.json')).map(f => { const l = load(f.slice(0, -5), DATA); return l ? { key: f.slice(0, -5), player: l.player, games: l.games.length, built: l.built || 0 } : null; }).filter(Boolean); } catch { return []; }
+  try { return fs.readdirSync(path.join(DATA, 'users')).filter(f => f.endsWith('.json')).map(f => { const l = load(f.slice(0, -5), DATA); return l ? { key: f.slice(0, -5), player: l.player, games: l.games.length, earned: won(l), built: l.built || 0 } : null; }).filter(Boolean); } catch { return []; }
 }
 module.exports = { start, status, load, once, list, creator, isCreator, keyOf, parseTrophies };

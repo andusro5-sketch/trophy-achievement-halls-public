@@ -3,7 +3,7 @@
    Needs: your gamertag and an OpenXBL API key (xbl.io: sign in with your Microsoft account, copy the key from your profile).
    Config (optional): data/xbox.json {"gamertag":"...","key":"..."}   CLI: node xbox.js
    NOTE: written from OpenXBL's documented v2 shapes without live access; it tolerates a few shape variants and reports what it saw if it cannot read a reply. */
-const fs = require('fs'), path = require('path'), crypto = require('crypto');
+const fs = require('fs'), path = require('path'), crypto = require('crypto'), { xboxConsole } = require('./fill.js');
 const DATA = path.join(__dirname, 'data');
 const BASE = process.env.XBL_BASE || 'https://xbl.io/api/v2/';
 const crypto2 = crypto;
@@ -60,8 +60,9 @@ async function build(TAG, KEY, DATAD, job) {
       return { n: a.name, t: tierOf(pct, gs), set: 'Base game', goal: a.isSecret && !got ? 'Secret achievement' : (a.description || a.lockedDescription || ''), earned: got ? when : 0, art: art && art.url, rate: pct != null ? Math.round(pct * 10) / 10 : undefined };
     });
     if (!rows.some(x => x.earned)) return;
-    if (rows.every(x => x.earned)) rows.unshift({ n: 'Completed', t: 'Platinum', set: 'Base game', goal: 'Unlock every achievement.', earned: Math.max(...rows.map(x => x.earned)) });
-    games.push({ id: crypto.createHash('sha1').update('xbox' + t.titleId).digest('hex').slice(0, 8), title: t.name, platform: 'Xbox', facts: { plat: 'Xbox' }, trophies: rows, art: [{ m: 1 }], cover: t.displayImage });
+    // Mythic: every original achievement of the game. What came later in extras or updates doesn't count, so Xbox has to say it.
+    if ((t.achievement || {}).isMythic === true || rows.every(x => x.earned)) rows.unshift({ n: 'Mythic', t: 'Platinum', set: 'Base game', goal: 'Unlock every original achievement of the game.', earned: Math.max(...rows.map(x => x.earned)) });
+    games.push({ id: crypto.createHash('sha1').update('xbox' + t.titleId).digest('hex').slice(0, 8), title: t.name, platform: 'Xbox', facts: { plat: 'Xbox', console: xboxConsole(t.devices) }, trophies: rows, art: [{ m: 1 }], cover: t.displayImage });
   };
   await Promise.all(Array.from({ length: 3 }, async () => { for (let t; (t = queue.shift());) { say('Xbox: ' + t.name, n, titles.length); try { await one(t) } catch (e) { if (/rejected/i.test(e.message)) throw e; if (/rate/i.test(e.message)) { limited = true; queue.length = 0 } } n++; await sleep(300) } }));
   if (!games.length) throw new Error(limited ? 'OpenXBL is rate limiting. Nothing new could be read yet; press Build again later (what was fetched is cached).' : 'No games with unlocked achievements were found. OpenXBL listed ' + titles.length + ' games but returned no achievement lists for ' + diag.empty + (diag.keys ? ' (response keys: ' + diag.keys + ')' : ' (no response body)') + '. Tell me this message and I will adjust.');

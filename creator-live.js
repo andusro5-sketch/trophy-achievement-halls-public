@@ -19,7 +19,7 @@ function clean(all) {
   for (const k of KINDS) {
     if (!all[k]) continue;
     out[k] = { player: 'The creator', games: list(all[k].games, 5000).map((g, i) => ({
-      title: text(g.title, 200), platform: text(g.platform, 40), facts: { plat: text(g.platform, 40) }, cover: picture(g.cover), id: k + i,
+      title: text(g.title, 200), platform: text(g.platform, 40), facts: { plat: text(g.platform, 40), ...(g.facts && g.facts.console ? { console: text(g.facts.console, 40) } : {}) }, cover: picture(g.cover), id: k + i,
       trophies: list(g.trophies, 2000).map(t => {
         const o = { n: text(t.n), t: TIERS.includes(t.t) ? t.t : 'Bronze', set: text(t.set), goal: text(t.goal), art: picture(t.art), earned: t.earned === 1 ? 1 : 0 };
         if (+t.rate > 0 && +t.rate <= 100) o.rate = +t.rate;
