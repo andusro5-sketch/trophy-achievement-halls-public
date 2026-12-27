@@ -348,3 +348,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+
+The voice of the guide
+----------------------
+The recordings of the guided tour were made with Kokoro-82M by hexgrad (https://huggingface.co/hexgrad/Kokoro-82M),
+Apache License 2.0. The voice is synthetic: a blend of voices that come with it, not a real person.
