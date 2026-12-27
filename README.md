@@ -94,10 +94,10 @@ Sound is generated in the browser (Web Audio), with no files needed: footsteps t
 To use your own music, drop audio files or folders into the `music` folder (see `music/README.txt`). Names are matched loosely to game titles, so one file or folder called "Assassins Creed" plays in every Assassin's Creed gallery, and a folder with several tunes cycles through them. Special names: "Hall of Platinums", "Wall of Shame", "Atrium", "Default". Use the Sound button and slider in the toolbar to mute or change the volume.
 
 ## Floors, wayfinding and stats (new)
-- Each platform starts on its own floor: PS3 + Vita at the bottom, then PS4, then PS5; a top "Observation deck" holds six stat boards (overview, per-year, earning heat map, streaks and records, this year, rarest or latest trophies).
+- Each platform starts on its own floor: PS3 + Vita at the bottom, then PS4, then PS5; a "Roof garden" on top holds six stat boards (overview, per-year, earning heat map, streaks and records, this year, rarest or latest trophies).
 - Floor signs hang at the atrium edge on every level; the tower diagram on the left jumps to any floor; lifts and the Directory show floor names.
 - Stairs use two side-by-side lanes with a landing between flights, so you never walk under the next flight.
-- Square glass-railed holes in the floor along both arms give views to the floor below (not on the deck).
+- Square glass-railed holes in the floor along both arms give views to the floor below (not on the roof).
 - Directory: filter (platform, platinum, completed, in progress), "Recently played" sort, "Surprise me", "Next unfinished".
 - Rarity: `psn.js` now stores `rate` per trophy. Rebuild with your NPSSO to get the "Rarest trophies" board (until then it shows your latest trophies).
 
