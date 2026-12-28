@@ -13,6 +13,21 @@ Needs Windows 10 or 11 and a reasonably modern graphics card. Press **H** inside
 
 **Updates:** when a newer version is out, the museum says so on the plaza. Press **U** and it updates itself and starts again. Your accounts and games are kept.
 
+## [⬇ Download for Android](https://github.com/andusro5-sketch/trophy-achievement-halls-public/releases/latest/download/Trophy.Halls.apk) (first public test)
+
+The same museum with lighter graphics, held sideways. It is new, so expect a rough edge or two. It has been tried on one phone so far, a Pixel 9 Pro.
+
+1. **Download** the app on your phone with the link above and open the file.
+2. Android asks whether your browser may install apps, because this one is not from the Play Store. Allow it, then press **Install**.
+3. **Fill in one account**, or have a look round the creator's museum first.
+
+**Updates:** the app does not update itself yet. Download the newer version here and install it over the old one. Your accounts and settings are kept.
+
+## Something wrong?
+Open the menu and choose **Report a problem**. After a crash, the museum offers it by itself at the next start. You can write what happened, and you need no account. The report goes privately to me: your PC or phone model, the version, settings, speed, and what went wrong. It holds no account names, folders or keys, you see all of it first, and nothing is sent until you press **Send report**. It travels through Cloudflare, whose technical log may keep your internet address for a few days.
+
+**Speed test**, under **Graphics** in the menu, takes a minute or two and ends with a report you can send the same way.
+
 ## Themed galleries
 Press **G** to dress every gallery as its game's world: dungeons, starships, neon cities, haunted manors and more. It is off until you switch it on, and asks more of your graphics card. To find out what an unfamiliar game is about, the museum looks its title up on Wikidata, and on RAWG if you added a key.
 
