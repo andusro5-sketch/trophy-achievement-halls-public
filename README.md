@@ -21,7 +21,7 @@ The same museum with lighter graphics, held sideways. It is new, so expect a rou
 2. Android asks whether your browser may install apps, because this one is not from the Play Store. Allow it, then press **Install**.
 3. **Fill in one account**, or have a look round the creator's museum first.
 
-**Updates:** the app does not update itself yet. Download the newer version here and install it over the old one. Your accounts and settings are kept.
+**Updates:** when a newer version is out, the museum says so on the plaza. Tap the message: it downloads the new version, and Android asks whether to install it. The first time, Android also wants you to allow the museum to install apps. Your accounts and settings are kept. (Version 1.45 could not do this yet: download the newer one here and install it over the old one.)
 
 ## Something wrong?
 Open the menu and choose **Report a problem**. After a crash, the museum offers it by itself at the next start. You can write what happened, and you need no account. The report goes privately to me: your PC or phone model, the version, settings, speed, and what went wrong. It holds no account names, folders or keys, you see all of it first, and nothing is sent until you press **Send report**. It travels through Cloudflare, whose technical log may keep your internet address for a few days.
