@@ -41,7 +41,7 @@ You can also put files in the `mods` folder next to the program yourself. **Open
 ## About me
 Hi, I'm Andy! I'm a lifelong gamer with 99 platinum trophies, and I got tired of them just sitting in a list. So I'm building a free 3D museum you can walk around, filled with your own achievements.
 
-It's free to download, and it's staying that way. If it makes you smile, a coffee helps me keep adding to it. Thank you!
+It's free to download. If it makes you smile, a coffee helps me keep adding to it. Thank you!
 
 ### [☕ Buy me a coffee](https://buymeacoffee.com/andusro)
 
