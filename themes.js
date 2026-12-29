@@ -29,7 +29,7 @@ const SERIES = [
   [/^bioshock infinite/, 'florence', 'Columbia, 1912'], [/^bioshock/, 'deco', 'Rapture'],
   [/^resident evil (hd|0|zero|1)\b|^resident evil$/, 'manor', 'The Arklay Mountains'], [/^resident evil (2|3)\b/, 'asylum', 'Raccoon City, 1998'], [/^resident evil 4/, 'crypt', 'Valdelobos, Spain'],
   [/^resident evil 5/, 'desert', 'Kijuju, West Africa'], [/^resident evil 6/, 'city', 'Tall Oaks'], [/^resident evil 7/, 'manor', 'The Baker estate, Louisiana'], [/^resident evil village/, 'gothic', 'Castle Dimitrescu'], [/^resident evil/, 'asylum', 'Raccoon City'],
-  [/^until dawn rush/, 'asylum', 'The carnival'], [/^until dawn/, 'manor', 'Blackwood Mountain'], [/^phasmophobia/, 'manor', ''], [/^little nightmares/, 'manor', 'The Maw'],
+  [/^until dawn rush/, 'asylum', 'The carnival'], [/^until dawn/, 'manor', 'Blackwood Mountain'], [/^phasmophobia/, 'manor', ''], [/^gone home/, 'manor', 'Arbor Hill, Oregon, 1995'], [/^medievil/, 'crypt', 'Gallowmere'], [/^little nightmares/, 'manor', 'The Maw'],
   [/^(the )?last of us (part ii|2)/, 'overgrown', 'Seattle'], [/^last of us/, 'overgrown', 'Boston, twenty years on'], [/^days gone/, 'wasteland', 'Oregon'], [/^walking dead/, 'wasteland', 'Georgia'],
   [/^left 4 dead 2/, 'wasteland', 'New Orleans'], [/^left 4 dead|^back 4 blood|^dead nation|^zombi\b|^state of decay|^7 days to die/, 'wasteland', ''], [/^dead rising/, 'casino', 'Fortune City'], [/^forest$/, 'crypt', 'The peninsula'],
   [/^dead by|^darkest dungeon/, 'crypt', 'The Hamlet'], [/^dredge/, 'harbour', 'The Marrows'], [/^limbo/, 'crypt', ''],
@@ -85,7 +85,7 @@ const HINTS = [
   [/ninja|samurai|feudal japan/, 'japan'], [/viking|norse/, 'north'], [/mytholog|ancient|rome|greek/, 'marble'], [/world-war|military|^war\b|\bwar$/, 'warzone'], [/superhero/, 'skyline'], [/noir|detective|crime|heist/, 'city'],
   [/space.*horror|horror.*space/, 'derelict'], [/survival-horror|survival horror|psychological-horror|psychological horror/, 'asylum'], [/\bhorror/, 'manor'], [/demons|\bhell/, 'inferno'], [/dark-fantasy|dark fantasy|souls-?like|dungeon-crawler|dungeon crawl/, 'crypt'],
   [/\bspace\b|spaceship/, 'starship'], [/sci-fi|science fiction|futuristic|robots|mechs/, 'starship'], [/medieval|dragons|magic|\bfantasy/, 'castle'], [/historical/, 'florence'], [/jungle|dinosaurs|parkour/, 'jungle'],
-  [/racing|driving|vehicular/, 'garage'], [/music|rhythm/, 'stage'], [/card|poker|gambling|board/, 'casino'], [/fighting|beat-em-up|shoot-em-up|arcade|pinball/, 'arcade'], [/sport|football|golf|party/, 'stadium'],
+  [/racing|driving|vehicular/, 'garage'], [/music|rhythm/, 'stage'], [/(?<!steam-trading-)\bcards?\b|\bpoker|\bgambling|\bboard\b/, 'casino'], [/fighting|beat-em-up|shoot-em-up|arcade|pinball/, 'arcade'], [/sport|football|golf|party/, 'stadium'],
   [/city-builder|management|simulation/, 'office'], [/puzzle/, 'lab'], [/cute|family|cartoon|platform/, 'toybox'], [/shooter/, 'bunker'], [/role-playing|rpg/, 'castle'], [/strategy/, 'bunker'], [/adventure/, 'jungle'],
 ];
 // Galleries that should look bright and playful, not worn.
