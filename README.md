@@ -4,7 +4,7 @@ Walk around a 3D museum of your own PlayStation trophies and Steam, Xbox and Ret
 
 **Two museums in one program.** Choose when it starts, and change your mind at any time from the menu:
 - **The Plaza:** a hall of its own for PlayStation, Steam, Xbox and RetroAchievements, round a plaza in the city.
-- **The Ring** (new in 2.0): all your games in one round building, sorted by what they are about, with a courtyard in the middle and an arena for your finished games underneath. It grows as your collection does.
+- **The Ring** (new in 2.0): all your games in one round building, sorted by what they are about, with a courtyard in the middle and Perfection Hall, for your finished games, underneath. It grows as your collection does.
 
 Both use the same accounts and show the same games.
 

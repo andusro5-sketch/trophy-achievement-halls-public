@@ -106,9 +106,9 @@ for (const col of all) col.rooms.forEach((id, f) => {
   if (col.k === 0 && f === 0 && !col.shut) door(col.a + PI, -4, mid(0) - edge(0));
   if (col.c < 0) {
     for (const s of [1, -1]) next(cols[s].find(o => o.k === col.k && o.c === 0), 0);
-    if (col.k > 1) next(north[col.k - 1]); else door(0, -1, Math.abs(col.z) - BACK, f ? {} : { drop: -GROUND });
+    if (col.k > 1) next(north[col.k - 1]); else if (!f) door(0, -1, Math.abs(col.z) - BACK, { drop: -GROUND });   // the Great Hall has no upper floor
   } else {
-    if (col.c === 0 && col.k === 0) door(col.s > 0 ? -PI / 2 : PI / 2, -1, Math.abs(col.x) - HALL + 0.5, f ? {} : { drop: -GROUND });
+    if (col.c === 0 && col.k === 0) { if (!f) door(col.s > 0 ? -PI / 2 : PI / 2, -1, Math.abs(col.x) - HALL + 0.5, { drop: -GROUND }); }
     else next(find(col.k, col.s, col.c - 1), 0);
     if (!col.last) next(find(col.k, col.s, col.c + 1), 0);
     else if (col.k < through && f === 0) door(-col.s * PI / 2, -5, Math.abs(col.x) - NAVE);
