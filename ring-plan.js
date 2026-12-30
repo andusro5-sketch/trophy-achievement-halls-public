@@ -8,6 +8,7 @@
 module.exports = d => {
 const said = [], console = { log: (...a) => said.push(a.join(' ')) };
 const C = 175, WALK = 7, PITCH = 35.8, FH = 12.4, GROUND = -1.5, HALL = 22, GATE = 10, AVENUE = 12.45, NAVE = 9.2, BACK = C + 41, R1 = 14.5, R0 = 9, H = 8.4, DOOR = 2.6;
+const WHOLE = true;      // for the time being the first ring is always complete: what is not earned yet stands as empty rooms, so the history hall is open to everybody
 const PI = Math.PI, TAU = 2 * PI, edge = k => C + WALK + PITCH * k, mid = k => edge(k) + PITCH / 2;
 const clear = rho => 2 * Math.asin((DOOR + 0.5) / rho);      // what the doors at the ends of a piece of wall take from it
 
@@ -66,6 +67,8 @@ for (const s of [1, -1]) for (const col of cols[s]) if (!col.k && col.rooms[0]) 
   const [p, q] = col.rooms; if (!p.tall && !p.spare && !airy(p) && q && !q.spare && airy(q)) col.rooms = [q, p];
   col.shut = !airy(col.rooms[0]);
 }
+if (WHOLE) for (const s of [1, -1]) { let wing = themes.length ? themes[0].key : 'mind'; for (const col of cols[s]) if (!col.k && !col.spoke) { if (col.rooms[0]) wing = col.rooms[0].wing;
+  for (const f of [0, 1]) if (!col.rooms[f]) col.rooms[f] = { wing, name: 'Room to grow', title: '', big: [], few: [], spare: true }; } }
 // the stair halls that are reached
 const stair = (col, name) => { const t = name + (col.k ? ', ring ' + (col.k + 1) : ''); col.rooms = ['low', 'up'].map(tall => ({ wing: 'porch', name: t, big: [], few: [], stair: true, tall })); };
 for (const s of [1, -1]) for (let i = 0; i <= state[s].next && i < cols[s].length; i++) { const col = cols[s][i];
