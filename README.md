@@ -2,6 +2,12 @@
 
 Walk around a 3D museum of your own PlayStation trophies and Steam, Xbox and RetroAchievements achievements.
 
+**Two museums in one program.** Choose when it starts, and change your mind at any time from the menu:
+- **The Plaza:** a hall of its own for PlayStation, Steam, Xbox and RetroAchievements, round a plaza in the city.
+- **The Ring** (new in 2.0): all your games in one round building, sorted by what they are about, with a courtyard in the middle and an arena for your finished games underneath. It grows as your collection does.
+
+Both use the same accounts and show the same games.
+
 ## [⬇ Download for Windows](https://github.com/andusro5-sketch/trophy-achievement-halls-public/releases/latest/download/Trophy.and.Achievement.Halls.exe)
 
 1. **Download** the program with the link above. It is one file, with nothing to install.
@@ -11,17 +17,17 @@ Walk around a 3D museum of your own PlayStation trophies and Steam, Xbox and Ret
 
 Needs Windows 10 or 11 and a reasonably modern graphics card. Press **H** inside for the keys, and **P** to add or change accounts. **C** is a camera: fly about, zoom and save a picture to your Pictures folder.
 
-**Updates:** when a newer version is out, the museum says so on the plaza. Press **U** and it updates itself and starts again. Your accounts and games are kept.
+**Updates:** when a newer version is out, the museum says so on the starting screen and on the plaza. Press **U** and it updates itself and starts again. Your accounts and games are kept.
 
 ## [⬇ Download for Android](https://github.com/andusro5-sketch/trophy-achievement-halls-public/releases/latest/download/Trophy.Halls.apk) (first public test)
 
-The same museum with lighter graphics, held sideways. It is new, so expect a rough edge or two. It has been tried on one phone so far, a Pixel 9 Pro.
+The same museum with lighter graphics, held sideways. It is new, so expect a rough edge or two. The Plaza has been tried on one phone so far, a Pixel 9 Pro. The Ring has only been tested on a PC with a phone's settings, so please report anything odd.
 
 1. **Download** the app on your phone with the link above and open the file.
 2. Android asks whether your browser may install apps, because this one is not from the Play Store. Allow it, then press **Install**.
 3. **Fill in one account**, or have a look round the creator's museum first.
 
-**Updates:** when a newer version is out, the museum says so on the plaza. Tap the message: it downloads the new version, and Android asks whether to install it. The first time, Android also wants you to allow the museum to install apps. Your accounts and settings are kept. (Version 1.45 could not do this yet: download the newer one here and install it over the old one.)
+**Updates:** when a newer version is out, the museum says so on the starting screen and on the plaza. Tap the message: it downloads the new version, and Android asks whether to install it. The first time, Android also wants you to allow the museum to install apps. Your accounts and settings are kept. (Version 1.45 could not do this yet: download the newer one here and install it over the old one.)
 
 ## Something wrong?
 Open the menu, choose **Help** and then **Report a problem**. After a crash, the museum offers it by itself at the next start. You can write what happened, and you need no account. The report goes privately to me: your PC or phone model, the version, settings, speed, and what went wrong. It holds no account names, folders or keys, you see all of it first, and nothing is sent until you press **Send report**. It travels through Cloudflare, whose technical log may keep your internet address for a few days.
