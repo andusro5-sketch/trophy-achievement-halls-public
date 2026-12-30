@@ -38,7 +38,7 @@ Open the menu, choose **Help** and then **Report a problem**. After a crash, the
 Press **G** to dress every gallery as its game's world: dungeons, starships, neon cities, haunted manors and more. It is off until you switch it on, and asks more of your graphics card. To find out what an unfamiliar game is about, the museum looks its title up on Wikidata, and on RAWG if you added a key.
 
 ## Use your own models
-Press **P**, then **Models**, to use your own 3D models for the buildings, the consoles and the trophies. Pick any `.glb` file: it is made to fit, and you can turn it if it faces the wrong way.
+Press **P**, then **Models**, to use your own 3D models for the trophies. Pick any `.glb` file: it is made to fit, and you can turn it if it faces the wrong way.
 
 You can also put files in the `mods` folder next to the program yourself. **Open the mods folder** makes it, with a note inside that lists the names to use. Updates leave it alone. Check a model's licence before you share it.
 
