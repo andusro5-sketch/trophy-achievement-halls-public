@@ -60,10 +60,14 @@ const boards = lib => SC.apply(RG.apply(lib)); // live from RAWG if there is a k
 const TH = require('./themes.js'); TH.init(CACHE, DATA);
 
 /* Background art warm-up: downloads every image once into ./cache so the museum fills in instantly. */
-const WARM = { total: 0, done: 0, bad: 0, seen: new Set(), q: [], games: [], gDone: 0, gTotal: 0, gate: new Set(), gateTotal: 0, gateDone: 0 };
+const WARM = { total: 0, done: 0, bad: 0, seen: new Set(), q: [], games: [], gDone: 0, gTotal: 0, gate: new Set(), gateTotal: 0, gateDone: 0, miss: new Set(), need: 0, got: 0 }; // miss, need, got: what was not on the disk yet, for the counter in the museum
 let WLIVE = 0, WGL = 0, SHOWN = 0;
 function AP(lib) {
   const r = boards(lib);
+  warmUp(r);
+  return r;
+}
+function warmUp(r) {
   try {
     const hi = [], lo = [];
     for (const g of r.games || []) {
@@ -73,12 +77,18 @@ function AP(lib) {
       if (!WARM.seen.has('g:' + k)) { WARM.seen.add('g:' + k); WARM.games.push(g); WARM.gTotal++; }
     }
     WARM.all = r.games || [];
-    for (const u of hi.concat(lo)) { if (!WARM.seen.has(u)) { const k = imgKey(u); if (k && !(fs.existsSync(k) && fs.existsSync(k + '.json'))) { WARM.gate.add(u); WARM.gateTotal++; } } warmAdd(u); }
+    for (const u of hi.concat(lo)) if (warmAdd(u)) { WARM.gate.add(u); WARM.gateTotal++; }
     warmPump(); warmGames();
   } catch (e) { log('warm setup failed', e.message); }
-  return r;
 }
-function warmAdd(u) { if (!u || !/^https?:/.test(u) || WARM.seen.has(u)) return; WARM.seen.add(u); WARM.q.push(u); WARM.total++; }
+function warmAdd(u) { // true if it is not on the disk yet
+  if (!u || !/^https?:/.test(u) || WARM.seen.has(u)) return false;
+  WARM.seen.add(u); WARM.q.push(u); WARM.total++;
+  const k = imgKey(u);
+  if (!k || fs.existsSync(k) && fs.existsSync(k + '.json')) return false;
+  WARM.miss.add(u); WARM.need++;
+  return true;
+}
 async function warmOne(u) {
   const k = imgKey(u); if (!k || (fs.existsSync(k) && fs.existsSync(k + '.json'))) return;
   let url = new URL(u); if (url.hostname === 'image.api.playstation.com' && !url.search) url.search = '?w=1024';
@@ -91,7 +101,7 @@ async function warmOne(u) {
 function warmPump() {
   while (WLIVE < (SHOWN ? 1 : 6) && WARM.q.length) { // what someone is looking at comes first
     const u = WARM.q.shift(); WLIVE++;
-    warmOne(u).catch(() => { WARM.bad++; }).finally(() => { WLIVE--; WARM.done++; if (WARM.gate.delete(u)) WARM.gateDone++; warmPump(); });
+    warmOne(u).catch(() => { WARM.bad++; }).finally(() => { WLIVE--; WARM.done++; if (WARM.gate.delete(u)) WARM.gateDone++; if (WARM.miss.delete(u)) WARM.got++; warmPump(); });
   }
 }
 // game posters and glass-wall screenshots: look each game up once (slow, rate limited), then download what it found
@@ -214,11 +224,20 @@ let artBusy = 0; const artQ = [];
 const artSlot = () => new Promise(z => { if (artBusy < 6) { artBusy++; z(); } else artQ.push(z); }); // warmGames() uses 2 of them, a visitor the rest
 const artDone = () => { const n = artQ.shift(); if (n) n(); else artBusy--; };
 const ART_V = 6; // raise it to have every cover looked up again
+// What the program brings along: the answers for the games of the creator's museum (written by tools/bundle.js), so that
+// a newcomer does not wait for hundreds of look-ups. Anything found here since counts more.
+let KNOWN = null;
+function known(title, platform) {
+  if (!KNOWN) try { KNOWN = JSON.parse(require('zlib').gunzipSync(fs.readFileSync(path.join(ROOT, 'creator', 'art.json.gz')))); } catch { KNOWN = {}; }
+  const v = KNOWN[norm(title) + '|' + platform];
+  return v && !COV.outdated(platform, v.cover) ? v : null;
+}
 async function art(title, platform) {
   const f = path.join(CACHE, 'art_' + sha(norm(title) + '|' + platform) + '.json');
   const c = readJSON(f, null);
   const hint0 = JSON.stringify(readJSON(path.join(DATA, 'art_hints.json'), {})[title] || null);
   if (c && c.v && c.h === hint0 && c.rv === ART_V && !COV.outdated(platform, c.v.cover) && Date.now() - c.t < (c.v.cover ? 60 : 3) * 864e5) return c.v;
+  if (hint0 === 'null') { const v = known(title, platform); if (v) return v; }
   const k = f; if (artInflight.has(k)) return artInflight.get(k);
   const p = (async () => {
     await artSlot();
@@ -360,7 +379,10 @@ http.createServer(async (req, res) => {
       if (!sorted.games.length) return json(res, { error: 'nothing has been earned there yet' }, 404);
       const { plan, said } = require('./ring-plan.js')(sorted), wrong = said.filter(t => /^WRONG/.test(t));
       if (wrong.length) log('ring: ' + wrong.slice(0, 5).join('; '));
-      return json(res, { ...sorted, plan });
+      json(res, { ...sorted, plan });
+      const own = [...new Set(u.searchParams.getAll('u'))].slice(0, 8).filter(k => !exo.isCreator(k)); // the visitor's own pictures, ahead of them; the creator's only as they are looked at
+      setTimeout(() => { for (const k of own) { const l = exo.load(k, DATA); if (l) warmUp(l); } }, 1500);
+      return;
     }
     if (u.pathname === '/api/recheck') {
       let n = 0;
@@ -383,7 +405,7 @@ http.createServer(async (req, res) => {
       if (prof) rgbSet('p:' + prof); else rgbSet((process.env['RGB_' + z.toUpperCase()] || DEF[z]).replace(/[^0-9a-fA-F]/g, '').slice(0, 6));
       return json(res, { ok: true });
     }
-    if (u.pathname === '/api/warm') return json(res, { images: { total: WARM.total, done: WARM.done, failed: WARM.bad }, games: { total: WARM.gTotal, done: WARM.gDone }, gate: { total: WARM.gateTotal, done: WARM.gateDone }, running: WLIVE > 0 || WARM.q.length > 0 || WGL > 0 || WARM.games.length > 0 });
+    if (u.pathname === '/api/warm') return json(res, { images: { total: WARM.total, done: WARM.done, failed: WARM.bad }, games: { total: WARM.gTotal, done: WARM.gDone }, gate: { total: WARM.gateTotal, done: WARM.gateDone }, missing: { total: WARM.need, done: WARM.got }, running: WLIVE > 0 || WARM.q.length > 0 || WGL > 0 || WARM.games.length > 0 });
     if (u.pathname === '/api/users') return json(res, exo.list(DATA));
     if (u.pathname === '/api/creator') return json(res, exo.creator());
     if (u.pathname === '/api/build') {
