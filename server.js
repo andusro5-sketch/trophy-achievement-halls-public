@@ -354,6 +354,14 @@ http.createServer(async (req, res) => {
     }
     if (u.pathname === '/api/rawg') return json(res, RG.status());
     if (u.pathname === '/api/themes') { const l = exo.load(u.searchParams.get('u') || '', DATA); return l ? json(res, TH.forLibrary(l)) : json(res, { error: 'no such museum' }, 404); }
+    if (u.pathname === '/api/ring') { // version 2 of the museum: these halls (?u=…&u=…) as one building
+      const libs = [...new Set(u.searchParams.getAll('u'))].slice(0, 8).map(k => ({ src: (k.match(/^(steam|xbox|retro)-/) || [, 'ps'])[1], lib: exo.load(k, DATA) })).filter(l => l.lib);
+      const sorted = require('./ring-sort.js')(libs, TH);
+      if (!sorted.games.length) return json(res, { error: 'nothing has been earned there yet' }, 404);
+      const { plan, said } = require('./ring-plan.js')(sorted), wrong = said.filter(t => /^WRONG/.test(t));
+      if (wrong.length) log('ring: ' + wrong.slice(0, 5).join('; '));
+      return json(res, { ...sorted, plan });
+    }
     if (u.pathname === '/api/recheck') {
       let n = 0;
       for (const g of WARM.all || []) {
