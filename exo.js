@@ -124,7 +124,7 @@ function start(name, DATA, CACHE, npsso) {
 const CREATOR = path.join(__dirname, 'creator'), CREATOR_KEY = { ps: '~creator', steam: 'steam-~creator', xbox: 'xbox-~creator', retro: 'retro-~creator' };
 const LIVE = require('./creator-live.js'); // a newer copy from the internet comes first
 const isCreator = key => Object.values(CREATOR_KEY).includes(key);
-function loadCreator(key) { const kind = Object.keys(CREATOR_KEY).find(s => CREATOR_KEY[s] === key), live = LIVE.museum(kind); if (live) return live; try { return JSON.parse(require('zlib').gunzipSync(fs.readFileSync(path.join(CREATOR, kind + '.json.gz')))); } catch { return null; } }
+function loadCreator(key) { const kind = Object.keys(CREATOR_KEY).find(s => CREATOR_KEY[s] === key), live = LIVE.museum(kind); if (live) return live; try { return LIVE.dated(JSON.parse(require('zlib').gunzipSync(fs.readFileSync(path.join(CREATOR, kind + '.json.gz'))))); } catch { return null; } }
 // How many trophies have been earned: the hall with the most becomes the main one.
 const won = l => l.games.reduce((n, g) => n + (g.trophies || []).filter(t => t.earned).length, 0);
 function creator() { return Object.values(CREATOR_KEY).map(key => { const l = loadCreator(key); return l ? { key, player: l.player, games: l.games.length, earned: won(l), built: 0 } : null; }).filter(Boolean); }
@@ -140,7 +140,7 @@ function once(l) {
   for (const p of l.platinums || []) listed.set(name(p), (listed.get(name(p)) || 0) + 1);
   l.games = l.games.filter(g => {
     const got = (g.trophies || []).filter(t => t.earned), when = got.map(t => Number(t.earned)).filter(n => n > 1e8).sort((a, b) => a - b);
-    // The creator's museum keeps its dates to itself. There the list of platinums says how often a game was finished.
+    // The creator's museum had no dates until 2.4. There the list of platinums says how often a game was finished.
     const most = when.length > 1 ? 1 : got.some(t => t.t === 'Platinum') && listed.get(name(g)) || Infinity;
     const k = [name(g), g.trophies.length, when.length > 1 ? when.join() : got.length].join('|'), n = seen.get(k) || 0;
     seen.set(k, n + 1);
@@ -149,8 +149,11 @@ function once(l) {
   return l;
 }
 function load(key, DATA) { return once(read(key, DATA)); }
-function read(key, DATA) { if (isCreator(key)) return loadCreator(key); try { const l = JSON.parse(fs.readFileSync(path.join(DATA, 'users', keyOf(key) + '.json'), 'utf8')); return rarity && !/^(steam|xbox|retro)-/.test(keyOf(key)) ? rarity.add(l, keyOf(key)) : FILL.add(l, keyOf(key), DATA); } catch { return null; } }
+const SHARE = require('./share.js');
+/** Somebody else's museum: the creator's or a friend's */
+const isGuest = key => isCreator(key) || SHARE.isFriend(key);
+function read(key, DATA) { if (isCreator(key)) return loadCreator(key); if (SHARE.isFriend(key)) return SHARE.load(key, DATA); try { const l = JSON.parse(fs.readFileSync(path.join(DATA, 'users', keyOf(key) + '.json'), 'utf8')); return rarity && !/^(steam|xbox|retro)-/.test(keyOf(key)) ? rarity.add(l, keyOf(key)) : FILL.add(l, keyOf(key), DATA); } catch { return null; } }
 function list(DATA) {
   try { return fs.readdirSync(path.join(DATA, 'users')).filter(f => f.endsWith('.json')).map(f => { const l = load(f.slice(0, -5), DATA); return l ? { key: f.slice(0, -5), player: l.player, games: l.games.length, earned: won(l), built: l.built || 0 } : null; }).filter(Boolean); } catch { return []; }
 }
-module.exports = { start, status, load, once, list, creator, isCreator, keyOf, parseTrophies };
+module.exports = { start, status, load, once, list, creator, isCreator, isGuest, keyOf, parseTrophies };

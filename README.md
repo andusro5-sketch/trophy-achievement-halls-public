@@ -193,6 +193,12 @@ the Scores page of the program, or put `RAWG_KEY=yourkey` in `my-settings.txt` (
 once, in the background, and kept in `cache/rawg.json`. With a large collection that takes about ten minutes; open the hall
 again to see the new boards.
 
+## The Ring in VR
+On Windows, **Enter The Ring in VR** on the starting screen opens the museum again in a headset that is connected to the PC. A Quest needs Meta's app for the PC, or Steam Link with SteamVR; other headsets need SteamVR. This is new and has not been tried in every headset, so please report anything odd. The Plaza is for the screen only.
+
+## Friends' museums
+**Friends' museums** in the menu saves your museum as one file to send to a friend, and opens the file a friend has sent you. The file holds games, trophies, the addresses of pictures and the name over the door, and the dates unless you leave them out. It never holds keys or account names. A loaded museum is only a visit: your own stays as it is.
+
 ## The creator's museum
 The Windows program comes with a copy of the creator's halls to walk through. When it starts, it looks for a newer copy at
 [trophy-museum-live](https://github.com/andusro5-sketch/trophy-museum-live). It only reads there and never sends anything.

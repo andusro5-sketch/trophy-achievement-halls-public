@@ -57,6 +57,7 @@ const VR = require('./vr.js');
 const RG = require('./rawg.js'); RG.init(CACHE);
 const SC = require('./scores.js');
 const boards = lib => SC.apply(RG.apply(lib)); // live from RAWG if there is a key, otherwise the built-in scores
+const SHARE = require('./share.js');
 const TH = require('./themes.js'); TH.init(CACHE, DATA);
 
 /* Background art warm-up: downloads every image once into ./cache so the museum fills in instantly. */
@@ -368,7 +369,7 @@ http.createServer(async (req, res) => {
     const u = new URL(req.url, 'http://x');
     if (u.pathname === '/api/library') {
       const uk = u.searchParams.get('u');
-      if (uk) { const l = exo.load(uk, DATA); if (l && /^(retro|steam|xbox)-/.test(uk)) { l.retro = true; l.src = /^steam-/.test(uk) ? 'steam' : /^xbox-/.test(uk) ? 'xbox' : 'retro'; } return l ? json(res, l.retro || exo.isCreator(uk) ? boards(VR.tag(l, DATA)) : AP(VR.tag(l, DATA))) /* AP would fetch every picture at once */ : json(res, { error: 'no such museum' }, 404); }
+      if (uk) { const l = exo.load(uk, DATA); if (l && /^(retro|steam|xbox)-/.test(uk)) { l.retro = true; l.src = /^steam-/.test(uk) ? 'steam' : /^xbox-/.test(uk) ? 'xbox' : 'retro'; } return l ? json(res, l.retro || exo.isGuest(uk) ? boards(VR.tag(l, DATA)) : AP(VR.tag(l, DATA))) /* AP would fetch every picture at once */ : json(res, { error: 'no such museum' }, 404); }
       return json(res, await library());
     }
     if (u.pathname === '/api/rawg') return json(res, RG.status());
@@ -380,7 +381,7 @@ http.createServer(async (req, res) => {
       const { plan, said } = require('./ring-plan.js')(sorted), wrong = said.filter(t => /^WRONG/.test(t));
       if (wrong.length) log('ring: ' + wrong.slice(0, 5).join('; '));
       json(res, { ...sorted, plan });
-      const own = [...new Set(u.searchParams.getAll('u'))].slice(0, 8).filter(k => !exo.isCreator(k)); // the visitor's own pictures, ahead of them; the creator's only as they are looked at
+      const own = [...new Set(u.searchParams.getAll('u'))].slice(0, 8).filter(k => !exo.isGuest(k)); // the visitor's own pictures, ahead of them; other people's only as they are looked at
       setTimeout(() => { for (const k of own) { const l = exo.load(k, DATA); if (l) warmUp(l); } }, 1500);
       return;
     }
@@ -408,6 +409,21 @@ http.createServer(async (req, res) => {
     if (u.pathname === '/api/warm') return json(res, { images: { total: WARM.total, done: WARM.done, failed: WARM.bad }, games: { total: WARM.gTotal, done: WARM.gDone }, gate: { total: WARM.gateTotal, done: WARM.gateDone }, missing: { total: WARM.need, done: WARM.got }, running: WLIVE > 0 || WARM.q.length > 0 || WGL > 0 || WARM.games.length > 0 });
     if (u.pathname === '/api/users') return json(res, exo.list(DATA));
     if (u.pathname === '/api/creator') return json(res, exo.creator());
+    if (u.pathname === '/api/friends') return json(res, SHARE.friends(DATA));
+    // Museums as files, see share.js. Each wants a kind of content that no other website may send here unasked.
+    if (/^\/api\/(friend|unfriend|museumfile)$/.test(u.pathname)) {
+      const wants = u.pathname === '/api/friend' ? 'application/octet-stream' : 'application/json';
+      if (req.method !== 'POST' || !String(req.headers['content-type'] || '').startsWith(wants)) return json(res, { error: 'not like this' }, 400);
+      const parts = []; let size = 0; for await (const c of req) { size += c.length; if (size > SHARE.MOST) return json(res, { error: 'That file is too big for a museum.' }, 413); parts.push(c); }
+      try {
+        if (wants !== 'application/json') return json(res, SHARE.take(Buffer.concat(parts), DATA, x => !!imgKey(x)));
+        const b = JSON.parse(Buffer.concat(parts));
+        if (u.pathname === '/api/unfriend') return json(res, { ok: SHARE.forget(String(b.id), DATA) });
+        const halls = [...new Set(b.keys)].slice(0, 8).map(k => ({ kind: (/^(steam|xbox|retro)-/.exec(k) || [, 'ps'])[1], lib: exo.isGuest(k) ? null : exo.load(k, DATA) }));
+        const file = SHARE.make({ ...b, halls }, x => !!imgKey(x));
+        return res.writeHead(200, { 'content-type': 'application/octet-stream', 'content-length': file.length, 'cache-control': 'no-store' }).end(file);
+      } catch (e) { return json(res, { error: e.message }, 400); }
+    }
     if (u.pathname === '/api/build') {
       let b = {}; if (req.method === 'POST') { let t = ''; for await (const c of req) { t += c; if (t.length > 20000) break; } try { b = JSON.parse(t); } catch {} } else b = { name: u.searchParams.get('name') };
       if (b.fromSettings) { SET.load(); const E = process.env, same = (a, c) => String(a || '').trim().toLowerCase() === String(c || '').trim().toLowerCase(); // keys from my-settings.txt, only for the account named there

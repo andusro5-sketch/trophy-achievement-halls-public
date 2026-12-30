@@ -22,6 +22,7 @@ function clean(all) {
       title: text(g.title, 200), platform: text(g.platform, 40), facts: { plat: text(g.platform, 40), ...(g.facts && g.facts.console ? { console: text(g.facts.console, 40) } : {}) }, cover: picture(g.cover), id: k + i,
       trophies: list(g.trophies, 2000).map(t => {
         const o = { n: text(t.n), t: TIERS.includes(t.t) ? t.t : 'Bronze', set: text(t.set), goal: text(t.goal), art: picture(t.art), earned: t.earned === 1 ? 1 : 0 };
+        if (o.earned && Number.isInteger(t.when) && t.when > 1e9 && t.when < 1e10) o.when = t.when;
         if (+t.rate > 0 && +t.rate <= 100) o.rate = +t.rate;
         return o;
       }),
@@ -38,8 +39,13 @@ function newest() {
   try { const t = fs.statSync(FILE).mtimeMs; if (t !== stamp) { kept = clean(JSON.parse(zlib.gunzipSync(fs.readFileSync(FILE), { maxOutputLength: 200e6 }))); stamp = t; } } catch { kept = null; stamp = 0; }
   return kept;
 }
+/** In the files the date stands beside `earned`, because programs up to 2.4 know only 1 and 0 there. Here it takes its place. */
+function dated(l) {
+  for (const g of (l && l.games) || []) for (const t of g.trophies || []) if (t.when) { if (t.earned) t.earned = t.when; delete t.when; }
+  return l;
+}
 /** One of its museums. A fresh copy each time, because the server fills things in. */
-const museum = kind => { const n = newest(); return n && n[kind] ? structuredClone(n[kind]) : null; };
+const museum = kind => { const n = newest(); return n && n[kind] ? dated(structuredClone(n[kind])) : null; };
 const scores = () => (newest() || {}).scores || null;
 async function get(name, most, seconds) {
   const r = await fetch(new URL(name, FROM), { signal: AbortSignal.timeout(seconds * 1000), headers: { 'user-agent': 'TrophyMuseum/1.0' } });
@@ -62,4 +68,4 @@ async function look() {
     return 'updated';
   } catch (e) { return 'kept the old one: ' + e.message; }
 }
-module.exports = { look, museum, scores, clean, hash, KINDS };
+module.exports = { look, museum, dated, scores, clean, hash, KINDS };
