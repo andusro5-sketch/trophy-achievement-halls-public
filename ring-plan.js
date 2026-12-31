@@ -58,13 +58,19 @@ for (const t of themes) {
   if (pair.length) { const col = column(s); col.rooms = [{ ...pair[0], tall: 'low' }, { ...pair[1], tall: 'up' }]; }
   rest.forEach(single);
 }
+// the gift shop (owner's wish, 31 December 2026) is one of the rooms, on the ground, and always the last on its side: next to the history hall as long as
+// there is a place for it in the first ring, else behind the last games of the ring that is being filled
+{ const shop = { wing: 'shop', name: 'The Gift Shop', big: [], few: [], shop: true }, sides = state[1].next <= state[-1].next ? [1, -1] : [-1, 1];
+  const below = col => { if (col.rooms[0]) { col.rooms = [shop, col.rooms[0]]; for (const s of sides) state[s].holes = state[s].holes.filter(o => o !== col); } else col.rooms[0] = shop; };
+  const ends = sides.map(s => cols[s].find(o => !o.k && o.last)).filter(o => !o.rooms[1]);
+  if (ends.length) below(ends[0]); else { const s = sides[0], last = cols[s][state[s].next - 1]; below(last && last.rooms[0] && !last.rooms[1] && !last.spoke ? last : column(s)); } }
 // what stays open between others is for the games to come; at the end of a side the next room is simply not there yet
 for (const s of [1, -1]) for (const col of state[s].holes) if (cols[s].indexOf(col) < state[s].next - 1) {
   const low = col.rooms[0]; col.rooms[1] = { wing: low.wing, name: 'Room to grow', title: '', big: [], few: [], spare: true };
 }
 // on the ground floor of the first ring rooms have a door to the courtyard, if their walls have a place for it: the fuller one goes upstairs
 for (const s of [1, -1]) for (const col of cols[s]) if (!col.k && col.rooms[0]) {
-  const [p, q] = col.rooms; if (!p.tall && !p.spare && !airy(p) && q && !q.spare && airy(q)) col.rooms = [q, p];
+  const [p, q] = col.rooms; if (!p.tall && !p.spare && !p.shop && !airy(p) && q && !q.spare && airy(q)) col.rooms = [q, p];
   col.shut = !airy(col.rooms[0]);
 }
 if (WHOLE) for (const s of [1, -1]) { let wing = themes.length ? themes[0].key : 'mind'; for (const col of cols[s]) if (!col.k && !col.spoke) { if (col.rooms[0]) wing = col.rooms[0].wing;
@@ -86,8 +92,8 @@ for (const col of all) {
   [col.x, col.z] = at(col.k, col.a);
   col.rooms = col.rooms.map((r, floor) => {
     if (!r) return -1;
-    const room = { id: rooms.length, wing: r.wing, also: r.also || [], name: r.name, part: r.part || 0, parts: r.parts || 1, title: r.title || r.name, spare: !!r.spare, stair: !!r.stair, floor, k: col.k, side: col.s, c: col.c,
-      all: !r.spare && !r.stair && [...r.big.map(b => b.game), ...r.few].every(g => done.has(g)), x: +col.x.toFixed(3), z: +col.z.toFixed(3), y: floor ? FH : GROUND, rho: R1, H, rise: floor ? R1 * 0.52 : 3.3, alcoves: [], cases: [], doors: [], from: r };
+    const room = { id: rooms.length, wing: r.wing, also: r.also || [], name: r.name, part: r.part || 0, parts: r.parts || 1, title: r.title || r.name, spare: !!r.spare, stair: !!r.stair, shop: !!r.shop, floor, k: col.k, side: col.s, c: col.c,
+      all: !r.spare && !r.stair && !r.shop && [...r.big.map(b => b.game), ...r.few].every(g => done.has(g)), x: +col.x.toFixed(3), z: +col.z.toFixed(3), y: floor ? FH : GROUND, rho: R1, H, rise: floor ? R1 * 0.52 : 3.3, alcoves: [], cases: [], doors: [], from: r };
     if (r.tall) { room.tall = r.tall; room.face = +(col.a + PI).toFixed(4); if (floor) { room.pair = room.id - 1; rooms[room.id - 1].pair = room.id; } else room.H = FH - GROUND - 0.6; }
     rooms.push(room); return room.id;
   });
@@ -125,7 +131,7 @@ for (const r of rooms) {
   const arcs = doors.map((a, i) => { const b = i + 1 < doors.length ? doors[i + 1] : doors[0] + TAU; return [a + clear(rho) / 2, b - clear(rho) / 2]; });
   const c = r.from; delete r.from;
   if (r.stair) { r.frames = []; for (const [p, q] of arcs) { const n = Math.min(4, Math.floor((q - p) * rho / 3.6)); for (let i = 0; i < n; i++) r.frames.push({ a: +(p + (q - p) * (i + 0.5) / n).toFixed(4), game: proud[hung++ % proud.length] }); } continue; }
-  if (r.spare) continue;
+  if (r.spare || r.shop) continue;
   const lists = deal(c, rho, arcs.map(([p, q]) => q - p));
   if (!lists) { console.log('WRONG: does not fit into its place:', r.title); continue; }
   lists.forEach((list, w) => {
